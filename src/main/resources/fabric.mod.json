@@ -2,16 +2,16 @@
 	"schemaVersion": 1,
 	"id": "no-ones-immortal",
 	"version": "${version}",
-	"name": "No ones immortal",
-	"description": "Adds a lives system to Minecraft - configure max lives and death messages!",
+	"name": "No One's Immortal",
+	"description": "Adds a lives system to Minecraft. Players start with limited lives - run out and become a spectator! Configure via JSON file or in-game GUI (requires Cloth Config + Mod Menu).",
 	"authors": [
 		"sloorjuice"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://github.com/yourusername/no-ones-immortal",
+		"sources": "https://github.com/yourusername/no-ones-immortal"
 	},
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"icon": "assets/no-ones-immortal/noonesimmortal.png",
 	"environment": "*",
 	"entrypoints": {
@@ -29,10 +29,10 @@
 		"fabricloader": ">=0.18.4",
 		"minecraft": "~1.21.5",
 		"java": ">=21",
-		"fabric-api": "*",
-		"cloth-config": ">=18.0.0"
+		"fabric-api": "*"
 	},
 	"suggests": {
-		"modmenu": "*"
+		"modmenu": "*",
+		"cloth-config": ">=18.0.0"
 	}
 }
