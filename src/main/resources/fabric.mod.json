@@ -18,6 +18,9 @@
 		"main": [
 			"sloor.noimmortality.NoOnesImmortal"
 		],
+		"client": [
+			"sloor.noimmortality.client.NoOnesImmortalClient"
+		],
 		"modmenu": [
 			"sloor.noimmortality.config.ModMenuIntegration"
 		]
