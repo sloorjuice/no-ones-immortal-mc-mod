@@ -16,6 +16,14 @@ public class ModConfig {
     public String outOfLivesMessage = "§4Your journey ends here. You have run out of lives!";
     public String lostLifeMessage = "§cYou lost a life! Remaining: %lives%";
 
+    // Hud Configuration
+    public boolean showLivesHud = true;
+    public boolean showHeartsInHud = true;
+    public int hudXPosition = 10;
+    public int hudYPosition = 10;
+    public String hudPosition = "TOP_LEFT"; // TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT
+    public String customHudText = "Lives: %current%/%max%";
+
     // Gson for JSON serialization
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final String CONFIG_FILE = "config/no-ones-immortal.json";

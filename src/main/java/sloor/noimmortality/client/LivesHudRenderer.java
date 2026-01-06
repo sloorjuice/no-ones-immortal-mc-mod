@@ -21,6 +21,11 @@ public class LivesHudRenderer {
     private static void renderLivesHud(DrawContext context, RenderTickCounter tickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
 
+        // Check if hud in enabled in config
+        if (!NoOnesImmortal.CONFIG.showLivesHud) {
+            return;
+        }
+
         if (client.player == null || cachedLives < 0) {
             return;
         }
@@ -30,10 +35,14 @@ public class LivesHudRenderer {
             return;
         }
 
-        int x = 10;
-        int y = 10;
+        int[] position = calculateHudPosition(client);
+        int x = position[0];
+        int y = position[1];
 
-        String livesText = "Lives: " + cachedLives + "/" + NoOnesImmortal.CONFIG.maxLives;
+        // Use custom HUD text if configured
+        String livesText = NoOnesImmortal.CONFIG.customHudText
+                .replace("%current%", String.valueOf(cachedLives))
+                .replace("%max%", String.valueOf(NoOnesImmortal.CONFIG.maxLives));
 
         int color = getColorForLives(cachedLives, NoOnesImmortal.CONFIG.maxLives);
 
@@ -45,7 +54,43 @@ public class LivesHudRenderer {
                 color
         );
 
-        drawHearts(context, x + client.textRenderer.getWidth(livesText) + 5, y, cachedLives);
+        if (NoOnesImmortal.CONFIG.showHeartsInHud) {
+            drawHearts(context, x + client.textRenderer.getWidth(livesText) + 5, y, cachedLives);
+        }
+    }
+
+    private static int[] calculateHudPosition(MinecraftClient client) {
+        int x = NoOnesImmortal.CONFIG.hudXPosition;
+        int y = NoOnesImmortal.CONFIG.hudYPosition;
+
+        // If using preset positions, override x and y
+        String position = NoOnesImmortal.CONFIG.hudPosition;
+        int screenWidth = client.getWindow().getScaledWidth();
+        int screenHeight = client.getWindow().getScaledHeight();
+
+        switch (position.toUpperCase()) {
+            case "TOP_LEFT":
+                x = 10;
+                y = 10;
+                break;
+            case "TOP_RIGHT":
+                x = screenWidth - 150; // Approximate width for text + hearts
+                y = 10;
+                break;
+            case "BOTTOM_LEFT":
+                x = 10;
+                y = screenHeight - 20;
+                break;
+            case "BOTTOM_RIGHT":
+                x = screenWidth - 150;
+                y = screenHeight - 20;
+                break;
+            case "CUSTOM":
+                // Use the hudXPosition and hudYPosition values
+                break;
+        }
+
+        return new int[]{x, y};
     }
 
     private static int getColorForLives(int current, int max) {
