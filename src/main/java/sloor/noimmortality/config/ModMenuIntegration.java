@@ -10,28 +10,25 @@ import sloor.noimmortality.NoOnesImmortal;
 public class ModMenuIntegration implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        // Check if both Cloth Config AND Architectury are installed
+        // Check if Cloth Config is installed
         boolean hasClothConfig = FabricLoader.getInstance().isModLoaded("cloth-config");
-        boolean hasArchitectury = FabricLoader.getInstance().isModLoaded("architectury");
 
-        if (hasClothConfig && hasArchitectury) {
+        if (hasClothConfig) {
             return parent -> ClothConfigScreen.createConfigScreen(parent);
         } else {
             // Missing dependencies, show a message screen
-            return parent -> new SimpleMessageScreen(parent, hasClothConfig, hasArchitectury);
+            return parent -> new SimpleMessageScreen(parent, hasClothConfig);
         }
     }
 
     private static class SimpleMessageScreen extends Screen {
         private final Screen parent;
         private final boolean hasClothConfig;
-        private final boolean hasArchitectury;
 
-        public SimpleMessageScreen(Screen parent, boolean hasClothConfig, boolean hasArchitectury) {
+        public SimpleMessageScreen(Screen parent, boolean hasClothConfig) {
             super(Text.literal("No One's Immortal Config"));
             this.parent = parent;
             this.hasClothConfig = hasClothConfig;
-            this.hasArchitectury = hasArchitectury;
         }
 
         @Override
@@ -53,18 +50,10 @@ public class ModMenuIntegration implements ModMenuApi {
 
             // Build appropriate message based on what's missing
             String message1, message2;
-            if (!hasClothConfig && !hasArchitectury) {
-                message1 = "To configure this mod, please install:";
-                message2 = "Cloth Config API + Architectury API";
-            } else if (!hasClothConfig) {
-                message1 = "To configure this mod, please install:";
-                message2 = "Cloth Config API (from Modrinth or CurseForge)";
-            } else {
-                message1 = "To configure this mod, please install:";
-                message2 = "Architectury API (from Modrinth or CurseForge)";
-            }
+            message1 = "To configure this mod, please install:";
+            message2 = "Cloth Config API (from Modrinth or CurseForge)";
 
-            String message3 = "You can find them on Modrinth or CurseForge";
+            String message3 = "You can find on Modrinth or CurseForge";
             String message4 = "Current settings: Max Lives = " + NoOnesImmortal.CONFIG.maxLives;
             String message5 = "Edit config/no-ones-immortal.json to configure manually";
 

@@ -21,10 +21,8 @@ repositories {
 		name = "Modrinth"
 		url = "https://api.modrinth.com/maven"
 	}
-	// Architectury Maven - for Architectury API
 	maven {
-		name = "Architectury"
-		url = "https://maven.architectury.dev/"
+		url "https://maven.shedaniel.me/"
 	}
 }
 
@@ -48,10 +46,6 @@ dependencies {
 	// Cloth Config
 	modApi "maven.modrinth:cloth-config:18.0.145+fabric"  // latest as of Dec 2025
 	modLocalRuntime "maven.modrinth:cloth-config:18.0.145+fabric"
-
-	// Architectury API (still optional, but newer)
-	modApi "dev.architectury:architectury-fabric:16.1.4"
-	modLocalRuntime "dev.architectury:architectury-fabric:16.1.4"
 }
 
 processResources {

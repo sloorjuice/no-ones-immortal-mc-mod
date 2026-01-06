@@ -8,8 +8,9 @@
 		"sloorjuice"
 	],
 	"contact": {
-		"homepage": "https://github.com/yourusername/no-ones-immortal",
-		"sources": "https://github.com/yourusername/no-ones-immortal"
+		"homepage": "https://github.com/sloorjuice/no-ones-immortal-mc-mod",
+		"sources": "https://github.com/sloorjuice/no-ones-immortal-mc-mod",
+		"issues": "https://github.com/sloorjuice/no-ones-immortal-mc-mod/issues"
 	},
 	"license": "MIT",
 	"icon": "assets/no-ones-immortal/noonesimmortal.png",
@@ -36,7 +37,6 @@
 	},
 	"suggests": {
 		"modmenu": "*",
-		"cloth-config": ">=18.0.0",
-		"architectury": ">=14.0.0"
+		"cloth-config": ">=18.0.0"
 	}
 }
