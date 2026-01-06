@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.RenderTickCounter;
 import sloor.noimmortality.NoOnesImmortal;
 
@@ -20,43 +22,52 @@ public class LivesHudRenderer {
 
     private static void renderLivesHud(DrawContext context, RenderTickCounter tickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
+        if (!NoOnesImmortal.CONFIG.showLivesHud || client.player == null || cachedLives < 0) return;
 
-        // Check if hud in enabled in config
-        if (!NoOnesImmortal.CONFIG.showLivesHud) {
-            return;
-        }
-
-        if (client.player == null || cachedLives < 0) {
-            return;
-        }
-
-        ClientPlayerEntity player = client.player;
-        if (player.isSpectator() || player.isCreative()) {
-            return;
-        }
-
+        int lives = cachedLives;
         int[] position = calculateHudPosition(client);
-        int x = position[0];
+        int startX = position[0];
         int y = position[1];
 
-        // Use custom HUD text if configured
-        String livesText = NoOnesImmortal.CONFIG.customHudText
-                .replace("%current%", String.valueOf(cachedLives))
-                .replace("%max%", String.valueOf(NoOnesImmortal.CONFIG.maxLives));
+        if (NoOnesImmortal.CONFIG.hudHeartStyle.equals("SINGLE")) {
+            // --- 1. SINGLE MODE ---
+            // Draw ONE custom heart
+            drawCustomHeart(context, startX, y);
 
-        int color = getColorForLives(cachedLives, NoOnesImmortal.CONFIG.maxLives);
+            // Draw ONLY the number (e.g., "3") - we removed the "Lives: x/y" text here
+            String livesText = String.valueOf(lives);
+            int color = getColorForLives(lives, NoOnesImmortal.CONFIG.maxLives);
+            context.drawTextWithShadow(client.textRenderer, livesText, startX + 12, y + 1, color);
 
-        context.drawTextWithShadow(
-                client.textRenderer,
-                livesText,
-                x,
-                y,
-                color
-        );
+        } else {
+            // --- 2. MULTIPLE MODE ---
+            // Draw "Lives: " label first
+            context.drawTextWithShadow(client.textRenderer, "Lives: ", startX, y + 1, 0xFFFFFF);
 
-        if (NoOnesImmortal.CONFIG.showHeartsInHud) {
-            drawHearts(context, x + client.textRenderer.getWidth(livesText) + 5, y, cachedLives);
+            // Offset the hearts to the right of the text
+            int labelWidth = client.textRenderer.getWidth("Lives: ");
+            int heartStartX = startX + labelWidth;
+
+            // Draw a row of custom texture hearts
+            int heartsToDraw = Math.min(lives, 10); // Cap at 10 to prevent screen overflow
+            for (int i = 0; i < heartsToDraw; i++) {
+                drawCustomHeart(context, heartStartX + (i * 10), y);
+            }
         }
+    }
+
+    /**
+     * Helper to draw the heart correctly so it doesn't look cut off.
+     */
+    private static void drawCustomHeart(DrawContext context, int x, int y) {
+        context.drawTexture(
+                RenderLayer::getGuiTextured,
+                NoOnesImmortalClient.CUSTOM_HEART_TEXTURE,
+                x, y,
+                0, 0,          // Position of the top-left corner of the image to start drawing (u, v)
+                9, 9,          // How wide/tall to draw it ON SCREEN
+                16, 16         // THE ACTUAL SIZE OF YOUR PNG FILE (width, height)
+        );
     }
 
     private static int[] calculateHudPosition(MinecraftClient client) {
@@ -107,16 +118,49 @@ public class LivesHudRenderer {
         }
     }
 
-    private static void drawHearts(DrawContext context, int x, int y, int lives) {
-        // Draw simple heart symbols
-        for (int i = 0; i < Math.min(lives, 10); i++) {
-            context.drawTextWithShadow(
-                    MinecraftClient.getInstance().textRenderer,
-                    "❤",
-                    x + (i * 10),
+    private static void drawHearts(DrawContext context, int startX, int y, int lives) {
+        MinecraftClient client = MinecraftClient.getInstance();
+
+        if (NoOnesImmortal.CONFIG.hudHeartStyle.equals("SINGLE")) {
+            // Single custom heart + number (clean modern style)
+            context.drawTexture(
+                    RenderLayer::getGuiTextured,         // Added this: the render layer provider
+                    NoOnesImmortalClient.CUSTOM_HEART_TEXTURE,
+                    startX,
                     y,
-                    0xFF5555
+                    0f,   // u (now a float)
+                    0f,   // v (now a float)
+                    9,    // width
+                    9,    // height
+                    16,   // texture width
+                    16    // texture height
             );
+
+            // Lives count next to the heart
+            String livesText = String.valueOf(lives);
+            int textX = startX + 11; // spacing after heart
+            int color = getColorForLives(lives, NoOnesImmortal.CONFIG.maxLives);
+
+            context.drawTextWithShadow(
+                    client.textRenderer,
+                    livesText,
+                    textX,
+                    y + 1, // slight vertical centering
+                    color
+            );
+
+        } else {
+            // Fallback: old multiple emoji hearts (max 10 shown)
+            int heartsToDraw = Math.min(lives, 10);
+            for (int i = 0; i < heartsToDraw; i++) {
+                context.drawTextWithShadow(
+                        client.textRenderer,
+                        "❤",
+                        startX + (i * 10),
+                        y,
+                        0xFF5555
+                );
+            }
         }
     }
 }

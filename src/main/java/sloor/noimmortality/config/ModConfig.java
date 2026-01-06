@@ -19,6 +19,7 @@ public class ModConfig {
     // Hud Configuration
     public boolean showLivesHud = true;
     public boolean showHeartsInHud = true;
+    public String hudHeartStyle = "MULTIPLE"; // Options: "MULTIPLE", "SINGLE"
     public int hudXPosition = 10;
     public int hudYPosition = 10;
     public String hudPosition = "TOP_LEFT"; // TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT

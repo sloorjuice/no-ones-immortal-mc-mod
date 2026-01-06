@@ -42,6 +42,14 @@ public class ClothConfigScreen {
                 .setSaveConsumer(val -> NoOnesImmortal.CONFIG.showHeartsInHud = val)
                 .build());
 
+        hud.addEntry(entryBuilder.startSelector(Text.literal("Heart Display Style"),
+                        new String[]{"MULTIPLE", "SINGLE"},
+                        NoOnesImmortal.CONFIG.hudHeartStyle)
+                .setDefaultValue("MULTIPLE") // Your preferred default
+                .setTooltip(Text.literal("MULTIPLE: row of hearts (up to 10)\nSINGLE: one custom heart + lives count"))
+                .setSaveConsumer(val -> NoOnesImmortal.CONFIG.hudHeartStyle = val)
+                .build());
+
         hud.addEntry(entryBuilder.startSelector(Text.literal("HUD Position"),
                         new String[]{"TOP_LEFT", "TOP_RIGHT", "BOTTOM_LEFT", "BOTTOM_RIGHT", "CUSTOM"},
                         NoOnesImmortal.CONFIG.hudPosition)

@@ -43,12 +43,14 @@ dependencies {
 	modCompileOnly "com.terraformersmc:modmenu:14.0.0"
 	modLocalRuntime "com.terraformersmc:modmenu:14.0.0"
 
-// Cloth Config
-	modCompileOnly "maven.modrinth:cloth-config:18.0.145+fabric"  // latest as of Dec 2025
+	modApi "me.shedaniel.cloth:basic-math:0.6.1"
+
+	// Cloth Config
+	modApi "maven.modrinth:cloth-config:18.0.145+fabric"  // latest as of Dec 2025
 	modLocalRuntime "maven.modrinth:cloth-config:18.0.145+fabric"
 
-// Architectury API (still optional, but newer)
-	modCompileOnly "dev.architectury:architectury-fabric:16.1.4"
+	// Architectury API (still optional, but newer)
+	modApi "dev.architectury:architectury-fabric:16.1.4"
 	modLocalRuntime "dev.architectury:architectury-fabric:16.1.4"
 }
 

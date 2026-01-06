@@ -1,8 +1,13 @@
 package sloor.noimmortality;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.api.ModInitializer;
 
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.world.GameMode;
@@ -55,12 +60,39 @@ public class NoOnesImmortal implements ModInitializer {
 			}
 		});
 
-		// Send lives when player joins
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			PlayerLivesState serverState = PlayerLivesState.getServerState(newPlayer.getServer());
+			int lives = serverState.playerLives.getOrDefault(newPlayer.getUuid(), CONFIG.maxLives);
+			ServerPlayNetworking.send(newPlayer, new SyncLivesPayload(lives));
+		});
+
+		// Replace your JOIN register with this:
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			ServerPlayerEntity player = handler.getPlayer();
 			PlayerLivesState serverState = PlayerLivesState.getServerState(server);
 			int lives = serverState.playerLives.getOrDefault(player.getUuid(), CONFIG.maxLives);
+
+			// Brief delay or ensuring the channel is open is handled better by Fabric API internally here
 			ServerPlayNetworking.send(player, new SyncLivesPayload(lives));
+		});
+
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+			dispatcher.register(CommandManager.literal("setlives")
+					.requires(source -> source.hasPermissionLevel(2)) // Operator only
+					.then(CommandManager.argument("player", EntityArgumentType.player())
+							.then(CommandManager.argument("count", IntegerArgumentType.integer(0))
+									.executes(context -> {
+										ServerPlayerEntity target = EntityArgumentType.getPlayer(context, "player");
+										int count = IntegerArgumentType.getInteger(context, "count");
+
+										PlayerLivesState state = PlayerLivesState.getServerState(context.getSource().getServer());
+										state.playerLives.put(target.getUuid(), count);
+										state.markDirty();
+
+										ServerPlayNetworking.send(target, new SyncLivesPayload(count));
+										context.getSource().sendFeedback(() -> Text.literal("Set lives for " + target.getName().getString() + " to " + count), true);
+										return 1;
+									}))));
 		});
 	}
 }
