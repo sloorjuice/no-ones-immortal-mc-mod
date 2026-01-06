@@ -33,6 +33,7 @@
 	},
 	"suggests": {
 		"modmenu": "*",
-		"cloth-config": ">=18.0.0"
+		"cloth-config": ">=18.0.0",
+		"architectury": ">=14.0.0"
 	}
 }
